@@ -3,7 +3,7 @@
 
 - `ArtifactResponse` (Contracts): DTO, то есть то, что уходит наружу в JSON. Внутренний путь на диске наружу не свечу, поэтому сущность и DTO это разные классы
 
-- `StorageDbContext` (Data): EF Core, таблица `Artifacts`
+- `StorageDbContext` (Data): это сессия работы с БД. EF Core, таблица `Artifacts`
 
 - `IArtifactRepository`: CRUD над метаданными, прячет EF от остального кода
 
