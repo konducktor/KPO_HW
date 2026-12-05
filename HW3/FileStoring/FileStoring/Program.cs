@@ -1,4 +1,5 @@
 using FileStoring.Data;
+using FileStoring.ErrorHandling;
 using FileStoring.Repositories;
 using FileStoring.Services;
 using FileStoring.Storage;
@@ -15,6 +16,7 @@ builder.Services.AddSingleton<IFileStorage, LocalDiskFileStorage>();
 builder.Services.AddScoped<IArtifactRepository, ArtifactRepository>();
 builder.Services.AddScoped<IArtifactService, ArtifactService>();
 
+builder.Services.AddExceptionHandler<DatabaseUnavailableExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers();
 
