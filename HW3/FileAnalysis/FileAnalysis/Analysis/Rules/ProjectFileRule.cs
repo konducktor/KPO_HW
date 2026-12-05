@@ -1,5 +1,8 @@
 namespace FileAnalysis.Analysis.Rules;
 
-public class ProjectFileRule
+public class ProjectFileRule : ArchiveContainsFileRule
 {
+    public ProjectFileRule() : base("ProjectFile", ".csproj")
+    {
+    }
 }
