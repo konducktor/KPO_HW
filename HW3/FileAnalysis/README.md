@@ -22,7 +22,7 @@
 - `IFileStoringClient` – работа с FileStoring через HTTP
 - **Analysis**
     - `IBuildRule` – реализуется каждым правилом
-    - `SubmissionFile` – входная точка для правил
+    - `SubmissionFile` – создаётся на основе архива и напрямую используется правилами
     - `IBuildAnalyzer` – прогоняет все правила и возвращает итог
 - `IReportService` – скачивает, проверяет и сохраняет
 - `ReportsController`
