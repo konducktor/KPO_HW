@@ -19,7 +19,7 @@
     - `BuildReportResponse` – возвращаемый отчёт
 - `AnalysisDbContext` – сессия работы с бд
 - `IBuildReportRepository`
-- `FileStoringClient` – работа с FileStoring через HTTP
+- `IFileStoringClient` – работа с FileStoring через HTTP
 - **Analysis**
     - `IBuildRule` – реализуется каждым правилом
     - `SubmissionFile` – входная точка для правил
