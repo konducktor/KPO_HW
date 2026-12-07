@@ -1,0 +1,70 @@
+services:
+  storage-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: storage_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - storage-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d storage_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  analysis-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: analysis_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - analysis-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d analysis_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  file-storing:
+    build: ./FileStoring
+    environment:
+      ConnectionStrings__StorageDatabase: "Host=storage-db;Port=5432;Database=storage_db;Username=postgres;Password=postgres;Timeout=5"
+    volumes:
+      - stored-files:/data/files
+    depends_on:
+      storage-db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  file-analysis:
+    build: ./FileAnalysis
+    environment:
+      ConnectionStrings__AnalysisDatabase: "Host=analysis-db;Port=5432;Database=analysis_db;Username=postgres;Password=postgres;Timeout=5"
+      FileStoring__BaseUrl: "http://file-storing:8080/"
+    depends_on:
+      analysis-db:
+        condition: service_healthy
+      file-storing:
+        condition: service_started
+    restart: unless-stopped
+
+  api-gateway:
+    build: ./ApiGateway
+    environment:
+      FileStoring__BaseUrl: "http://file-storing:8080/"
+      FileAnalysis__BaseUrl: "http://file-analysis:8080/"
+    ports:
+      - "6700:8080"
+    depends_on:
+      file-storing:
+        condition: service_started
+      file-analysis:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  storage-db-data:
+  analysis-db-data:
+  stored-files:
