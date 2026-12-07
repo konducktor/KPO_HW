@@ -2,12 +2,12 @@
 Хранит артефакты и их метаданные. Сервис использует PostgreSQL для хранения вторых, а загружаемые файлы находятся локально в `stored-files/`.
 
 ## Запуск
-Перед запуском нужно поднять БД:
+Перед запуском нужно поднять БД (порт 5432)
 ```
 docker run --name storage-postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=storage_db -p 5432:5432 -d postgres:17
 ```
 
-Потом запустить:
+Потом запустить
 ```
 cd HW3/FileStoring/FileStoring
 dotnet run
@@ -15,7 +15,7 @@ dotnet run
 
 ### Пример использования
 ```
-curl -F studentName=Amir -F assignmentId=hw3 -F file=@my-cool-hw.zip http://localhost:6701/artifacts
+curl -F studentName=Amir -F assignmentId=hw3 -F file=@HW3/Examples/good.zip http://localhost:6701/artifacts
 ```
 
 

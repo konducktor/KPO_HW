@@ -9,6 +9,30 @@
 - Есть хотя бы один проект (`.csproj`)
 - Есть хотя бы один `.cs` файл
 
+## Запуск
+Сервису нужно подключение к FileStoring, без него анализировать будет нечего
+
+Поднять БД (порт 5433)
+```
+docker run --name analysis-postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=analysis_db -p 5433:5432 -d postgres:17
+```
+
+Запустить
+```
+dotnet run
+```
+
+Анализ (нужно поменять айдишник, его возвращает Storage при загрузке)
+```
+curl -H "Content-Type: application/json" -d '{"artifactId":"<id>","studentName":"Amir","assignmentId":"hw3"}' http://localhost:6702/reports
+```
+
+Отчёты
+```
+curl http://localhost:6702/assignments/hw3/reports
+```
+
+
 ## Внешнее взаимодействие
 | Куда | Как | Параметры | Ответы |
 |---|---|---|---|
