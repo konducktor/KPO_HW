@@ -1,4 +1,5 @@
 # Микросервис FileAnalysis
+Работает с FileStoring: берёт загруженные артефакты и анализирует их на корректность.
 
 Проверка происходит через `System.IO.Compression.ZipArchive`: он позволяет проверять наличие файлов без разархивирования и сложной логики.
 
@@ -19,6 +20,7 @@ docker run --name analysis-postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB
 
 Запустить
 ```
+cd HW3/FileAnalysis/FileAnalysis
 dotnet run
 ```
 
