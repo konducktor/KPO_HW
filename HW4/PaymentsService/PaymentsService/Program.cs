@@ -4,6 +4,7 @@ using PaymentsService.Consumers;
 using PaymentsService.UseCases.CreateAccount;
 using PaymentsService.UseCases.Deposit;
 using PaymentsService.UseCases.GetBalance;
+using PaymentsService.UseCases.ProcessInbox;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,7 +14,9 @@ builder.Services.AddDbContext<PaymentsDbContext>(options =>
 builder.Services.AddScoped<CreateAccountUseCase>();
 builder.Services.AddScoped<DepositUseCase>();
 builder.Services.AddScoped<GetBalanceUseCase>();
+builder.Services.AddScoped<ProcessInboxUseCase>();
 builder.Services.AddHostedService<OrderPaymentConsumer>();
+builder.Services.AddHostedService<InboxProcessor>();
 
 var app = builder.Build();
 
