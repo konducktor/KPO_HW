@@ -30,6 +30,7 @@ public sealed class PaymentsDbContext(DbContextOptions<PaymentsDbContext> option
             entity.Property(payment => payment.Amount).HasPrecision(18, 2);
             entity.Property(payment => payment.Status).HasConversion<string>();
             entity.Property(payment => payment.FailureReason).HasMaxLength(500);
+            entity.ToTable(table => table.HasCheckConstraint("ck_payments_amount_positive", "\"Amount\" > 0"));
         });
 
         modelBuilder.Entity<InboxMessage>(entity =>
