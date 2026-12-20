@@ -1,12 +1,20 @@
+using Microsoft.EntityFrameworkCore;
+using PaymentsService.Database;
+using PaymentsService.UseCases.CreateAccount;
+using PaymentsService.UseCases.Deposit;
+using PaymentsService.UseCases.GetBalance;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddDbContext<PaymentsDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("PaymentsDatabase")));
+builder.Services.AddScoped<CreateAccountUseCase>();
+builder.Services.AddScoped<DepositUseCase>();
+builder.Services.AddScoped<GetBalanceUseCase>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -14,28 +22,55 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-var summaries = new[]
+app.MapPost("/accounts", async (
+    CreateAccountRequest request,
+    CreateAccountUseCase useCase,
+    CancellationToken cancellationToken) =>
 {
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+    if (request.UserId == Guid.Empty)
+    {
+        return Results.BadRequest("user_id must be a non-empty GUID.");
+    }
 
-app.MapGet("/weatherforecast", () =>
+    var account = await useCase.ExecuteAsync(request.UserId, cancellationToken);
+    return account is null
+        ? Results.Conflict("An account already exists for this user.")
+        : Results.Created($"/accounts/{account.UserId}", account);
+});
+
+app.MapPost("/accounts/{userId:guid}/deposits", async (
+    Guid userId,
+    DepositRequest request,
+    DepositUseCase useCase,
+    CancellationToken cancellationToken) =>
 {
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+    if (userId == Guid.Empty || request.Amount <= 0)
+    {
+        return Results.BadRequest("user_id must be non-empty and amount must be greater than zero.");
+    }
+
+    var deposited = await useCase.ExecuteAsync(userId, request.Amount, cancellationToken);
+    return deposited ? Results.NoContent() : Results.NotFound();
+});
+
+app.MapGet("/accounts/{userId:guid}/balance", async (
+    Guid userId,
+    GetBalanceUseCase useCase,
+    CancellationToken cancellationToken) =>
+{
+    if (userId == Guid.Empty)
+    {
+        return Results.BadRequest("user_id must be a non-empty GUID.");
+    }
+
+    var balance = await useCase.ExecuteAsync(userId, cancellationToken);
+    return balance is null ? Results.NotFound() : Results.Ok(new BalanceResponse(userId, balance.Value));
+});
 
 app.Run();
 
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
+internal sealed record CreateAccountRequest(Guid UserId);
+
+internal sealed record DepositRequest(decimal Amount);
+
+internal sealed record BalanceResponse(Guid UserId, decimal Balance);
