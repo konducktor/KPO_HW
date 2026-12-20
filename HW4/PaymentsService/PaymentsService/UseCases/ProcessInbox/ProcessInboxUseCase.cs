@@ -1,3 +1,4 @@
+using Google.Protobuf;
 using Microsoft.EntityFrameworkCore;
 using PaymentsService.Contracts.Payments.V1;
 using PaymentsService.Database;
@@ -47,16 +48,37 @@ public sealed class ProcessInboxUseCase(PaymentsDbContext dbContext)
                 : 0;
 
             var succeeded = updatedCount == 1;
-            dbContext.Payments.Add(new Payment
+            var failureReason = succeeded
+                ? null
+                : accountExists ? "Insufficient balance." : "Account not found.";
+            var payment = new Payment
             {
                 Id = Guid.NewGuid(),
                 OrderId = orderId,
                 UserId = userId,
                 Amount = amount,
                 Status = succeeded ? PaymentStatus.Succeeded : PaymentStatus.Failed,
-                FailureReason = succeeded
-                    ? null
-                    : accountExists ? "Insufficient balance." : "Account not found.",
+                FailureReason = failureReason,
+                CreatedAt = DateTimeOffset.UtcNow
+            };
+
+            dbContext.Payments.Add(payment);
+            var eventId = Guid.NewGuid();
+            dbContext.OutboxMessages.Add(new OutboxMessage
+            {
+                Id = eventId,
+                EventType = nameof(OrderPaymentResult),
+                Payload = new OrderPaymentResult
+                {
+                    MessageId = eventId.ToString(),
+                    OrderId = orderId.ToString(),
+                    UserId = userId.ToString(),
+                    AmountMinorUnits = command.AmountMinorUnits,
+                    Status = succeeded
+                        ? PaymentResultStatus.Succeeded
+                        : PaymentResultStatus.Failed,
+                    FailureReason = failureReason ?? string.Empty
+                }.ToByteArray(),
                 CreatedAt = DateTimeOffset.UtcNow
             });
         }

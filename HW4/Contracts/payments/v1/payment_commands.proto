@@ -17,3 +17,19 @@ message ProcessOrderPayment {
   // Amount in the smallest supported currency unit
   int64 amount_minor_units = 4;
 }
+
+enum PaymentResultStatus {
+  PAYMENT_RESULT_STATUS_UNSPECIFIED = 0;
+  PAYMENT_RESULT_STATUS_SUCCEEDED = 1;
+  PAYMENT_RESULT_STATUS_FAILED = 2;
+}
+
+// Payments Service publishes this event after recording a payment result.
+message OrderPaymentResult {
+  string message_id = 1;
+  string order_id = 2;
+  string user_id = 3;
+  int64 amount_minor_units = 4;
+  PaymentResultStatus status = 5;
+  string failure_reason = 6;
+}

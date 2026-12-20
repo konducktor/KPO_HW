@@ -17,6 +17,7 @@ builder.Services.AddScoped<GetBalanceUseCase>();
 builder.Services.AddScoped<ProcessInboxUseCase>();
 builder.Services.AddHostedService<OrderPaymentConsumer>();
 builder.Services.AddHostedService<InboxProcessor>();
+builder.Services.AddHostedService<OutboxPublisher>();
 
 var app = builder.Build();
 
