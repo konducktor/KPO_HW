@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PaymentsService.Database;
+using PaymentsService.Consumers;
 using PaymentsService.UseCases.CreateAccount;
 using PaymentsService.UseCases.Deposit;
 using PaymentsService.UseCases.GetBalance;
@@ -12,6 +13,7 @@ builder.Services.AddDbContext<PaymentsDbContext>(options =>
 builder.Services.AddScoped<CreateAccountUseCase>();
 builder.Services.AddScoped<DepositUseCase>();
 builder.Services.AddScoped<GetBalanceUseCase>();
+builder.Services.AddHostedService<OrderPaymentConsumer>();
 
 var app = builder.Build();
 
