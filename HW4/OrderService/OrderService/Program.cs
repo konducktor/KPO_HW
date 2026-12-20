@@ -15,6 +15,7 @@ builder.Services.AddScoped<CreateOrderUseCase>();
 builder.Services.AddScoped<GetOrdersUseCase>();
 builder.Services.AddScoped<GetOrderUseCase>();
 builder.Services.AddHostedService<OutboxPublisher>();
+builder.Services.AddHostedService<PaymentResultConsumer>();
 
 var app = builder.Build();
 
