@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package payments.v1;
+
+option csharp_namespace = "PaymentsService.Contracts.Payments.V1";
+
+// Orders Service sends this command to request one payment for an order
+message ProcessOrderPayment {
+  // Unique message identifier used by the Payments Service inbox
+  string message_id = 1;
+
+  // Stable order identifier used to prevent duplicate charges
+  string order_id = 2;
+
+  string user_id = 3;
+
+  // Amount in the smallest supported currency unit
+  int64 amount_minor_units = 4;
+}
