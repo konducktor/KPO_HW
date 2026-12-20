@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using OrderService.Consumers;
 using OrderService.Database;
 using OrderService.Models;
 using OrderService.UseCases.CreateOrder;
@@ -13,6 +14,7 @@ builder.Services.AddDbContext<OrdersDbContext>(options =>
 builder.Services.AddScoped<CreateOrderUseCase>();
 builder.Services.AddScoped<GetOrdersUseCase>();
 builder.Services.AddScoped<GetOrderUseCase>();
+builder.Services.AddHostedService<OutboxPublisher>();
 
 var app = builder.Build();
 
