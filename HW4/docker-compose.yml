@@ -53,8 +53,6 @@ services:
       Kafka__Topic: order-payment-requests
       Kafka__PaymentResultsTopic: order-payment-results
       Kafka__ConsumerGroupId: payments-service
-    ports:
-      - "6701:8080"
     depends_on:
       payments-db:
         condition: service_healthy
@@ -88,13 +86,28 @@ services:
       Kafka__PaymentRequestsTopic: order-payment-requests
       Kafka__PaymentResultsTopic: order-payment-results
       Kafka__ConsumerGroupId: orders-service
-    ports:
-      - "6702:8080"
     depends_on:
       orders-db:
         condition: service_healthy
       kafka:
         condition: service_healthy
+    restart: unless-stopped
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: ApiGateway/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ReverseProxy__Clusters__orders-cluster__Destinations__orders-service__Address: http://orders-service:8080/
+      ReverseProxy__Clusters__payments-cluster__Destinations__payments-service__Address: http://payments-service:8080/
+    ports:
+      - "6700:8080"
+    depends_on:
+      orders-service:
+        condition: service_started
+      payments-service:
+        condition: service_started
     restart: unless-stopped
 
 volumes:
