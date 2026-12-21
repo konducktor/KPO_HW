@@ -8,7 +8,14 @@ using PaymentsService.UseCases.ProcessInbox;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer((document, _, _) =>
+    {
+        document.Servers = [new() { Url = "/payments" }];
+        return Task.CompletedTask;
+    });
+});
 builder.Services.AddDbContext<PaymentsDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("PaymentsDatabase")));
 builder.Services.AddScoped<CreateAccountUseCase>();

@@ -8,7 +8,14 @@ using OrderService.UseCases.GetOrders;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer((document, _, _) =>
+    {
+        document.Servers = [new() { Url = "/orders" }];
+        return Task.CompletedTask;
+    });
+});
 builder.Services.AddDbContext<OrdersDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("OrdersDatabase")));
 builder.Services.AddScoped<CreateOrderUseCase>();
