@@ -57,7 +57,7 @@ app.MapPost("/accounts", async (
         : Results.Created($"/accounts/{account.UserId}", account);
 });
 
-app.MapPost("/accounts/{userId:guid}/deposits", async (
+app.MapPost("/accounts/{userId:guid}/balance", async (
     Guid userId,
     DepositRequest request,
     DepositUseCase useCase,
