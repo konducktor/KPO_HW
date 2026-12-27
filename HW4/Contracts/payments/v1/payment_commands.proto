@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package payments.v1;
+
+option csharp_namespace = "PaymentsService.Contracts.Payments.V1";
+
+// Orders Service sends this command to request one payment for an order
+message ProcessOrderPayment {
+  // Unique message identifier used by the Payments Service inbox
+  string message_id = 1;
+
+  // Stable order identifier used to prevent duplicate charges
+  string order_id = 2;
+
+  string user_id = 3;
+
+  // Amount in the smallest supported currency unit
+  int64 amount_minor_units = 4;
+}
+
+enum PaymentResultStatus {
+  PAYMENT_RESULT_STATUS_UNSPECIFIED = 0;
+  PAYMENT_RESULT_STATUS_SUCCEEDED = 1;
+  PAYMENT_RESULT_STATUS_FAILED = 2;
+}
+
+// Payments Service publishes this event after recording a payment result.
+message OrderPaymentResult {
+  string message_id = 1;
+  string order_id = 2;
+  string user_id = 3;
+  int64 amount_minor_units = 4;
+  PaymentResultStatus status = 5;
+  string failure_reason = 6;
+}
